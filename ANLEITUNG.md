@@ -102,3 +102,13 @@ Spätestens bis zum Ablaufdatum erledigen. Danach meldet die App „Token ungül
 Wie Schritt 4 dieser Anleitung (Only select repositories > km-abrechnung-data, Contents: Read and write). Danach den alten Token auf GitHub löschen und auf allen Geräten den neuen eintragen (wie in Variante A, Schritte 4 bis 6).
 
 Das neue Ablaufdatum im Kalender eintragen, mit Erinnerung eine Woche vorher.
+
+## 13. App-Sperre (Passwort, Fingerabdruck)
+
+1. **Mehr > App-Sperre** öffnen, Passwort zweimal eingeben (mind. 6 Zeichen) > **App-Sperre einschalten**.
+   Ab dann sind alle Daten und der Token auf diesem Gerät verschlüsselt (AES-256). Auf jedem Gerät einzeln einrichten, das Passwort darf je Gerät verschieden sein.
+2. **Automatisch sperren nach:** sofort, 5 Minuten (Standard), 15 Minuten oder 1 Stunde im Hintergrund. Das Schloss 🔒 oben rechts sperrt sofort.
+3. **Fingerabdruck (Android) bzw. Windows Hello (PC):** in **Mehr > App-Sperre** auf **Fingerabdruck / Windows Hello einrichten** tippen. Funktioniert nur, wenn Gerät und Browser die WebAuthn-Erweiterung „PRF“ unterstützen; sonst erscheint ein Hinweis und das Passwort bleibt der Weg.
+4. **Passwort vergessen:** Auf dem Sperrbildschirm **Passwort vergessen?** > **Gerät zurücksetzen**. Alle Daten und der Token auf diesem Gerät werden gelöscht. Danach unter **Mehr > Speicherort** den Token neu eintragen: alles, was synchronisiert war, wird von GitHub neu geladen. Nur nicht synchronisierte Änderungen gehen verloren (vorher prüfen: Status oben rechts „synchronisiert“).
+
+Hinweis: Die Sperre schützt die Daten auf dem Gerät. Die Daten auf GitHub schützt das private Repo und der Token. Ein Login mit Benutzer und Passwort auf Serverseite kommt mit Stufe 2 (eigener Server).

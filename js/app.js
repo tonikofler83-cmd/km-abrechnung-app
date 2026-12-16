@@ -4,6 +4,8 @@
 import { createStorage, getDeviceConfig, saveDeviceConfig, removeTokens, testConnection } from './storage/index.js';
 import { berechneMonat, aktiveFahrten, aciFor, pauschaleFor, SPESEN_FELDER, emptySpesen } from './calc.js';
 import { buildWorkbook } from './export.js';
+import * as lock from './lock.js';
+import { rewriteAll, wipeDevice } from './storage/idb.js';
 import { feiertagName, istWochenende, tageImMonat, wocheVon, wochentag } from './holidays.js';
 import {
   euro, num, rate, parseNum, isoDate, currentYm, deDate, weekday, monthLabel, addMonths, addDays,
@@ -611,6 +613,7 @@ async function viewEinstellungen() {
   if (!onRoute('einstellungen')) return;
   const s = await store.getSettings();
   const dev = await getDeviceConfig();
+  const lockCfg = await lock.getLockConfig();
   const ymStr = currentYm();
 
   const satzRows = (list, field, prefix) => list.map((x, i) => `<tr>
@@ -703,6 +706,24 @@ async function viewEinstellungen() {
       <p id="d-msg" class="muted"></p>
     </div>
 
+    <div class="card" id="sperre">
+      <h2 style="margin-top:0">App-Sperre (dieses Gerät)</h2>
+      ${lockCfg?.enabled ? `
+        <p class="ok">Aktiv: Daten und Token auf diesem Gerät sind verschlüsselt.</p>
+        <label for="l-auto">Automatisch sperren nach</label>
+        <select id="l-auto">${[[0, 'sofort beim Verlassen der App'], [5, '5 Minuten'], [15, '15 Minuten'], [60, '1 Stunde']].map(([v, t]) => `<option value="${v}" ${lockCfg.autoLockMin === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
+        <label for="l-pw1">Neues Passwort</label><input type="password" id="l-pw1" autocomplete="new-password">
+        <label for="l-pw2">Neues Passwort wiederholen</label><input type="password" id="l-pw2" autocomplete="new-password">
+        <div class="btnrow"><button class="btn" id="l-change">Passwort ändern</button><button class="btn danger" id="l-off">Sperre ausschalten</button></div>
+        ${lock.bioAvailable() ? `<div class="btnrow">${lockCfg.bio ? '<button class="btn" id="l-bio-off">Fingerabdruck entfernen</button>' : '<button class="btn" id="l-bio">Fingerabdruck / Windows Hello einrichten</button>'}</div>` : ''}
+      ` : `
+        <p class="muted">Schützt die App mit einem Passwort. Daten und Token auf diesem Gerät werden verschlüsselt. Auf jedem Gerät separat einrichten.</p>
+        <label for="l-pw1">Passwort (mind. 6 Zeichen)</label><input type="password" id="l-pw1" autocomplete="new-password">
+        <label for="l-pw2">Passwort wiederholen</label><input type="password" id="l-pw2" autocomplete="new-password">
+        <div class="btnrow"><button class="btn primary" id="l-on">App-Sperre einschalten</button></div>`}
+      <p id="l-msg" class="muted"></p>
+    </div>
+
     <div class="card">
       <h2 style="margin-top:0">Datensicherung</h2>
       <div class="btnrow">
@@ -790,6 +811,34 @@ async function viewEinstellungen() {
     await removeTokens(); await restartStorage(); toast('Token entfernt'); viewEinstellungen();
   };
 
+  // App-Sperre
+  const lmsg = (t, cls = 'muted') => { const m = $('#l-msg'); m.className = cls; m.textContent = t; };
+  const neuesPw = () => {
+    const a = $('#l-pw1').value; const b = $('#l-pw2').value;
+    if (a.length < 6) { lmsg('Passwort mindestens 6 Zeichen.', 'err'); return null; }
+    if (a !== b) { lmsg('Passwörter stimmen nicht überein.', 'err'); return null; }
+    return a;
+  };
+  $('#l-on')?.addEventListener('click', async () => {
+    const pw = neuesPw(); if (!pw) return;
+    lmsg('Verschlüssele …');
+    await lock.enable(pw, rewriteAll);
+    toast('App-Sperre eingeschaltet'); viewEinstellungen(); updateLockBtn();
+  });
+  $('#l-change')?.addEventListener('click', async () => {
+    const pw = neuesPw(); if (!pw) return;
+    await lock.changePassword(pw); toast('Passwort geändert'); viewEinstellungen();
+  });
+  $('#l-off')?.addEventListener('click', async () => {
+    if (!(await confirmDialog('App-Sperre ausschalten? Daten auf diesem Gerät werden wieder unverschlüsselt gespeichert.', 'Ausschalten', true))) return;
+    await lock.disable(rewriteAll); toast('App-Sperre ausgeschaltet'); viewEinstellungen(); updateLockBtn();
+  });
+  $('#l-auto')?.addEventListener('change', async (e) => { await lock.setAutoLock(Number(e.target.value)); toast('Gespeichert'); });
+  $('#l-bio')?.addEventListener('click', async () => {
+    try { await lock.enableBio(); toast('Fingerabdruck eingerichtet'); viewEinstellungen(); } catch (e) { lmsg(e.message, 'err'); }
+  });
+  $('#l-bio-off')?.addEventListener('click', async () => { await lock.disableBio(); toast('Fingerabdruck entfernt'); viewEinstellungen(); });
+
   // Datensicherung
   $('#b-export').onclick = async () => {
     const data = await store.exportAll();
@@ -862,7 +911,61 @@ async function restartStorage() {
   });
 }
 
+// ---------------------------------------------------------------- Sperrbildschirm
+async function showLockScreen() {
+  const cfg = await lock.getLockConfig();
+  document.body.classList.add('gesperrt');
+  return new Promise((resolve) => {
+    const done = () => { document.body.classList.remove('gesperrt'); resolve(); };
+    $view.innerHTML = `
+      <div class="card" style="margin-top:12vh;text-align:center">
+        <div style="font-size:3rem">🔒</div>
+        <h1>KM-Abrechnung gesperrt</h1>
+        <form id="u-form">
+          <input type="password" id="u-pw" placeholder="Passwort" autocomplete="current-password" style="text-align:center">
+          <button class="btn primary big" style="margin-top:12px" type="submit">Entsperren</button>
+        </form>
+        ${cfg.bio ? '<button class="btn big" id="u-bio" style="margin-top:10px">Mit Fingerabdruck entsperren</button>' : ''}
+        <p id="u-msg" class="err"></p>
+        <button class="btn small" id="u-forgot" style="margin-top:20px">Passwort vergessen?</button>
+      </div>`;
+    const msg = (t) => { $view.querySelector('#u-msg').textContent = t; };
+    $view.querySelector('#u-form').onsubmit = async (e) => {
+      e.preventDefault();
+      msg('');
+      if (await lock.unlockWithPassword($view.querySelector('#u-pw').value)) done();
+      else { msg('Passwort falsch'); $view.querySelector('#u-pw').select(); }
+    };
+    const bio = async () => { try { if (await lock.unlockWithBio()) done(); } catch (e) { msg(e.name === 'NotAllowedError' ? '' : e.message); } };
+    $view.querySelector('#u-bio')?.addEventListener('click', bio);
+    $view.querySelector('#u-forgot').onclick = async () => {
+      const ok = await confirmDialog('Passwort vergessen: Alle Daten und der Token auf DIESEM Gerät werden gelöscht. Was bereits synchronisiert ist, bleibt auf GitHub erhalten und wird nach erneuter Token-Eingabe wieder geladen. Nicht synchronisierte Änderungen gehen verloren. Fortfahren?', 'Gerät zurücksetzen', true);
+      if (!ok) return;
+      await lock.forget(); await wipeDevice();
+      location.hash = '#/einstellungen'; location.reload();
+    };
+    if (cfg.bio) bio(); else $view.querySelector('#u-pw').focus();
+  });
+}
+
+let hiddenAt = 0;
+async function setupAutoLock() {
+  document.addEventListener('visibilitychange', async () => {
+    const cfg = await lock.getLockConfig();
+    if (!cfg?.enabled) return;
+    if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+    if (hiddenAt && Date.now() - hiddenAt >= (cfg.autoLockMin ?? 5) * 60000) { lock.lockNow(); location.reload(); }
+  });
+}
+async function updateLockBtn() {
+  document.getElementById('lockBtn').hidden = !(await lock.isEnabled());
+}
+
 async function main() {
+  if (await lock.isEnabled()) await showLockScreen();
+  setupAutoLock();
+  updateLockBtn();
+  document.getElementById('lockBtn').onclick = () => { lock.lockNow(); location.reload(); };
   await restartStorage();
   document.getElementById('syncPill').onclick = () => { store.sync(); toast(store.status.message || 'Synchronisiere …'); };
   window.addEventListener('hashchange', route);
