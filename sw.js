@@ -1,6 +1,6 @@
 // Service Worker: App-Shell offline verfügbar machen.
 // Bei jeder neuen Version VERSION erhöhen, damit Geräte die Aktualisierung laden.
-const VERSION = 'km-app-v1.1.0';
+const VERSION = 'km-app-v1.1.1';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/util.js', 'js/calc.js', 'js/holidays.js', 'js/export.js', 'js/config.js',

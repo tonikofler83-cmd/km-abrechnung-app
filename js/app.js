@@ -4,7 +4,7 @@
 import { createStorage, getDeviceConfig, saveDeviceConfig, removeTokens, testConnection } from './storage/index.js';
 import { berechneMonat, aktiveFahrten, aciFor, pauschaleFor, SPESEN_FELDER, emptySpesen } from './calc.js';
 import { buildWorkbook } from './export.js';
-import { feiertagName, istWochenende, istArbeitstag, tageImMonat, wocheVon, wochentag } from './holidays.js';
+import { feiertagName, istWochenende, tageImMonat, wocheVon, wochentag } from './holidays.js';
 import {
   euro, num, rate, parseNum, isoDate, currentYm, deDate, weekday, monthLabel, addMonths, addDays,
   uid, esc, ym as ymOf,
@@ -276,9 +276,10 @@ async function viewErfassen(params = {}) {
             <button class="chip" id="c-woche">Arbeitswoche</button>
             <button class="chip" id="c-monat">Alle Arbeitstage im Monat</button>
             <button class="chip" id="c-rest">Arbeitstage ab Datum bis Monatsende</button>
+            <button class="chip" id="c-alle">Alle Tage im Monat</button>
             <button class="chip" id="c-leer">Auswahl leeren</button>
           </div>
-          <p class="muted">Dunkel markiert = es wird je Tag eine eigene Fahrt angelegt. Wochenenden und Feiertage (rot) werden bei den Schnellauswahlen ausgelassen, lassen sich aber einzeln antippen.</p>
+          <p class="muted">Dunkel markiert = es wird je Tag eine eigene Fahrt angelegt. Rot = Wochenende oder Feiertag (nur Markierung). Die Schnellauswahl nimmt die eingestellten Arbeitstage (Standard Mo bis Fr), einzelne Tage lassen sich jederzeit an- und abwählen.</p>
         </details>
       </div>
 
@@ -325,10 +326,13 @@ async function viewErfassen(params = {}) {
         render();
       };
     });
-    const addAll = (list) => { list.filter((iso) => iso !== st.datum && istArbeitstag(iso, settings.kalender)).forEach((iso) => st.extra.add(iso)); render(); };
+    // Schnellauswahl folgt den eingestellten Arbeitstagen; Feiertage werden nicht ausgeschlossen, nur rot markiert
+    const arbeitstage = settings.kalender.arbeitstage || [1, 2, 3, 4, 5];
+    const addAll = (list, alle = false) => { list.filter((iso) => iso !== st.datum && (alle || arbeitstage.includes(wochentag(iso)))).forEach((iso) => st.extra.add(iso)); render(); };
     $('#c-woche').onclick = () => addAll(wocheVon(calYm === ymOf(st.datum) ? st.datum : `${calYm}-01`));
     $('#c-monat').onclick = () => addAll(tageImMonat(calYm));
     $('#c-rest').onclick = () => addAll(tageImMonat(calYm).filter((iso) => iso > st.datum));
+    $('#c-alle').onclick = () => addAll(tageImMonat(calYm), true);
     $('#c-leer').onclick = () => { st.extra.clear(); render(); };
   }
 

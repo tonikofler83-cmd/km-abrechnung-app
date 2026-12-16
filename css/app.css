@@ -154,3 +154,5 @@ pre.diff { white-space: pre-wrap; font-size: .8rem; background: var(--c-bg); pad
 .cal .d:disabled { opacity: .35; cursor: not-allowed; }
 .feiliste { font-size: .82rem; color: var(--c-err); margin: 4px 0 0; }
 .daygroup.rot { color: var(--c-err); }
+.cal .d.sel.rot { box-shadow: inset 0 -5px 0 var(--c-err); }
+.cal .d.sel.rot .n { color: #ffd6d6; }
