@@ -85,3 +85,20 @@ Geänderte Dateien im Repo `km-abrechnung-app` hochladen und in `sw.js` die Zeil
 ## 11. Später: eigener Server (Stufe 2)
 
 Siehe [docs/API.md](docs/API.md). Kurz: Ordner `km-abrechnung-app` per FTP auf den Webspace (z. B. Aruba) kopieren, `server-php` als `/km-api/` ablegen und konfigurieren, Migrationsskript ausführen, in der App „Eigener Server“ wählen. Die Oberfläche bleibt unverändert.
+
+## 12. Token erneuern (aktueller Token läuft am 16.12.2027 ab)
+
+Spätestens bis zum Ablaufdatum erledigen. Danach meldet die App „Token ungültig oder abgelaufen (401)“. Daten gehen nicht verloren: Bis zur Erneuerung wird lokal gespeichert, danach wird alles automatisch hochgeladen.
+
+**Variante A: Token verlängern (empfohlen, ca. 2 Minuten)**
+1. Am PC https://github.com/settings/personal-access-tokens öffnen.
+2. Token **KM-App** anklicken > **Regenerate token**.
+3. Neues Ablaufdatum wählen (z. B. 1 Jahr) > **Regenerate token** > neuen Token kopieren. Der alte Token ist damit sofort ungültig.
+4. **Am Handy:** App öffnen > **Mehr > Speicherort** > neuen Token einfügen > **Verbindung testen** > **Speichern und verbinden**.
+5. **Am PC:** in Edge dieselben Schritte wie am Handy.
+6. Oben rechts muss „synchronisiert“ stehen.
+
+**Variante B: neuen Token anlegen**
+Wie Schritt 4 dieser Anleitung (Only select repositories > km-abrechnung-data, Contents: Read and write). Danach den alten Token auf GitHub löschen und auf allen Geräten den neuen eintragen (wie in Variante A, Schritte 4 bis 6).
+
+Das neue Ablaufdatum im Kalender eintragen, mit Erinnerung eine Woche vorher.
