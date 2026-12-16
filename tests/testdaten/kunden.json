@@ -1,0 +1,94 @@
+{
+  "kunden": [
+    {
+      "id": "k-bozen",
+      "name": "Autohaus Rossi, Bozen",
+      "adresse": "Industriestraße 1, 39100 Bozen",
+      "km": 64,
+      "motive": [
+        "Kundenbesuch",
+        "Werkstattaudit",
+        "HV-Schulung"
+      ],
+      "motivStandard": "Kundenbesuch",
+      "notiz": "Ansprechpartner Herr Rossi",
+      "ausland": false,
+      "favorit": true,
+      "archiviert": false,
+      "lastUsed": null,
+      "createdAt": "2026-11-01T08:00:00.000Z",
+      "updatedAt": "2026-11-01T08:00:00.000Z"
+    },
+    {
+      "id": "k-meran",
+      "name": "Werkstatt Gruber, Meran",
+      "adresse": "Gampenstraße 5, 39012 Meran",
+      "km": 58,
+      "motive": [
+        "HV-Schulung",
+        "Beratung"
+      ],
+      "motivStandard": "HV-Schulung",
+      "notiz": "",
+      "ausland": false,
+      "favorit": true,
+      "archiviert": false,
+      "lastUsed": null,
+      "createdAt": "2026-11-01T08:00:00.000Z",
+      "updatedAt": "2026-11-01T08:00:00.000Z"
+    },
+    {
+      "id": "k-brixen",
+      "name": "Teilehandel Brixen",
+      "adresse": "",
+      "km": 92,
+      "motive": [
+        "Webshop-Workshop",
+        "Prozessberatung"
+      ],
+      "motivStandard": "Webshop-Workshop",
+      "notiz": "",
+      "ausland": false,
+      "favorit": false,
+      "archiviert": false,
+      "lastUsed": null,
+      "createdAt": "2026-11-01T08:00:00.000Z",
+      "updatedAt": "2026-11-01T08:00:00.000Z"
+    },
+    {
+      "id": "k-bruneck",
+      "name": "KFZ Pustertal, Bruneck",
+      "adresse": "",
+      "km": 150,
+      "motive": [
+        "Kundenbesuch"
+      ],
+      "motivStandard": "Kundenbesuch",
+      "notiz": "",
+      "ausland": false,
+      "favorit": false,
+      "archiviert": false,
+      "lastUsed": null,
+      "createdAt": "2026-11-01T08:00:00.000Z",
+      "updatedAt": "2026-11-01T08:00:00.000Z"
+    },
+    {
+      "id": "k-innsbruck",
+      "name": "Autohaus Tirol, Innsbruck (AT)",
+      "adresse": "Innsbruck, Österreich",
+      "km": 236,
+      "motive": [
+        "HV-Schulung",
+        "Kundenbesuch"
+      ],
+      "motivStandard": "HV-Schulung",
+      "notiz": "Vignette AT",
+      "ausland": true,
+      "favorit": false,
+      "archiviert": false,
+      "lastUsed": null,
+      "createdAt": "2026-11-01T08:00:00.000Z",
+      "updatedAt": "2026-11-01T08:00:00.000Z"
+    }
+  ]
+}

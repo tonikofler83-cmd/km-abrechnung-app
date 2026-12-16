@@ -1,0 +1,15 @@
+{
+  "name": "km-abrechnung-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "PWA für die monatliche Kilometerabrechnung (Außendienst Verwalter)",
+  "scripts": {
+    "start": "npx serve -l 8080 .",
+    "test": "node tests/export-test.js && node tests/merge-test.js",
+    "migrate": "node tools/migrate-to-server.js"
+  },
+  "devDependencies": {
+    "exceljs": "4.4.0"
+  }
+}

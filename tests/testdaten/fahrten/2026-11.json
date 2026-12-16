@@ -1,0 +1,198 @@
+{
+  "monat": "2026-11",
+  "abgeschlossen": false,
+  "tageManuell": {
+    "inland": null,
+    "ausland": null
+  },
+  "spesen": {
+    "inland": {
+      "reise": 0,
+      "essen": 24.5,
+      "unterkunft": 0,
+      "bussgeld": 0,
+      "nichtBelegbar": 6,
+      "barvorlagen": 0
+    },
+    "ausland": {
+      "reise": 9.9,
+      "essen": 18,
+      "unterkunft": 89,
+      "bussgeld": 0,
+      "nichtBelegbar": 0,
+      "barvorlagen": 0
+    }
+  },
+  "fahrten": [
+    {
+      "id": "f-001",
+      "datum": "2026-11-03",
+      "kundenIds": [
+        "k-bozen"
+      ],
+      "ort": "Autohaus Rossi, Bozen",
+      "motiv": "Kundenbesuch",
+      "km": 64,
+      "ausland": false,
+      "notiz": "",
+      "createdAt": "2026-11-01T10:00:00.000Z",
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    {
+      "id": "f-002",
+      "datum": "2026-11-04",
+      "kundenIds": [
+        "k-meran"
+      ],
+      "ort": "Werkstatt Gruber, Meran",
+      "motiv": "HV-Schulung",
+      "km": 58,
+      "ausland": false,
+      "notiz": "",
+      "createdAt": "2026-11-02T10:00:00.000Z",
+      "updatedAt": "2026-11-02T10:00:00.000Z"
+    },
+    {
+      "id": "f-003",
+      "datum": "2026-11-05",
+      "kundenIds": [
+        "k-brixen"
+      ],
+      "ort": "Teilehandel Brixen",
+      "motiv": "Webshop-Workshop",
+      "km": 92,
+      "ausland": false,
+      "notiz": "",
+      "createdAt": "2026-11-03T10:00:00.000Z",
+      "updatedAt": "2026-11-03T10:00:00.000Z"
+    },
+    {
+      "id": "f-004",
+      "datum": "2026-11-05",
+      "kundenIds": [
+        "k-bozen"
+      ],
+      "ort": "Autohaus Rossi, Bozen",
+      "motiv": "Werkstattaudit",
+      "km": 64,
+      "ausland": false,
+      "notiz": "",
+      "createdAt": "2026-11-04T10:00:00.000Z",
+      "updatedAt": "2026-11-04T10:00:00.000Z"
+    },
+    {
+      "id": "f-005",
+      "datum": "2026-11-10",
+      "kundenIds": [
+        "k-bruneck"
+      ],
+      "ort": "KFZ Pustertal, Bruneck",
+      "motiv": "Kundenbesuch",
+      "km": 150,
+      "ausland": false,
+      "notiz": "",
+      "createdAt": "2026-11-05T10:00:00.000Z",
+      "updatedAt": "2026-11-05T10:00:00.000Z"
+    },
+    {
+      "id": "f-006",
+      "datum": "2026-11-12",
+      "kundenIds": [
+        "k-innsbruck"
+      ],
+      "ort": "Autohaus Tirol, Innsbruck (AT)",
+      "motiv": "HV-Schulung",
+      "km": 236,
+      "ausland": true,
+      "notiz": "",
+      "createdAt": "2026-11-06T10:00:00.000Z",
+      "updatedAt": "2026-11-06T10:00:00.000Z"
+    },
+    {
+      "id": "f-007",
+      "datum": "2026-11-13",
+      "kundenIds": [
+        "k-innsbruck"
+      ],
+      "ort": "Autohaus Tirol, Innsbruck (AT)",
+      "motiv": "Kundenbesuch",
+      "km": 236,
+      "ausland": true,
+      "notiz": "",
+      "createdAt": "2026-11-07T10:00:00.000Z",
+      "updatedAt": "2026-11-07T10:00:00.000Z"
+    },
+    {
+      "id": "f-008",
+      "datum": "2026-11-17",
+      "kundenIds": [
+        "k-meran"
+      ],
+      "ort": "Werkstatt Gruber, Meran",
+      "motiv": "Beratung",
+      "km": 62,
+      "ausland": false,
+      "notiz": "",
+      "createdAt": "2026-11-08T10:00:00.000Z",
+      "updatedAt": "2026-11-08T10:00:00.000Z"
+    },
+    {
+      "id": "f-009",
+      "datum": "2026-11-19",
+      "kundenIds": [
+        "k-bozen"
+      ],
+      "ort": "Autohaus Rossi, Bozen",
+      "motiv": "Kundenbesuch",
+      "km": 64,
+      "ausland": false,
+      "notiz": "",
+      "createdAt": "2026-11-09T10:00:00.000Z",
+      "updatedAt": "2026-11-09T10:00:00.000Z"
+    },
+    {
+      "id": "f-010",
+      "datum": "2026-11-24",
+      "kundenIds": [
+        "k-brixen"
+      ],
+      "ort": "Teilehandel Brixen",
+      "motiv": "Prozessberatung",
+      "km": 92,
+      "ausland": false,
+      "notiz": "",
+      "createdAt": "2026-11-10T10:00:00.000Z",
+      "updatedAt": "2026-11-10T10:00:00.000Z"
+    },
+    {
+      "id": "f-011",
+      "datum": "2026-11-26",
+      "kundenIds": [
+        "k-meran"
+      ],
+      "ort": "Werkstatt Gruber, Meran",
+      "motiv": "HV-Schulung",
+      "km": 58,
+      "ausland": false,
+      "notiz": "",
+      "createdAt": "2026-11-11T10:00:00.000Z",
+      "updatedAt": "2026-11-11T10:00:00.000Z"
+    },
+    {
+      "id": "f-012",
+      "datum": "2026-11-27",
+      "kundenIds": [
+        "k-bozen",
+        "k-meran"
+      ],
+      "ort": "Autohaus Rossi, Bozen / Werkstatt Gruber, Meran",
+      "motiv": "Kundenbesuch / HV-Schulung",
+      "km": 98,
+      "ausland": false,
+      "notiz": "Rundfahrt",
+      "createdAt": "2026-11-27T10:00:00.000Z",
+      "updatedAt": "2026-11-27T10:00:00.000Z"
+    }
+  ],
+  "metaUpdatedAt": "2026-11-30T18:00:00.000Z"
+}

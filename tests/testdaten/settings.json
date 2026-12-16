@@ -1,0 +1,12 @@
+{
+  "betrieb": "Muster Automotive GmbH",
+  "verwalter": "Max Mustermann",
+  "fahrzeug": { "eigentum": "verwalter", "modell": "VW Golf 2.0 TDI", "kennzeichen": "GA123BC" },
+  "aciSaetze": [
+    { "id": "aci-2025", "gueltigAb": "2025-01-01", "satz": 0.4800 },
+    { "id": "aci-2026", "gueltigAb": "2026-01-01", "satz": 0.5000 }
+  ],
+  "pauschalen": [ { "id": "pau-1", "gueltigAb": "2020-01-01", "betrag": 15.49 } ],
+  "export": { "zusammenfassen": false, "auslandLeerBehalten": true },
+  "updatedAt": "2026-11-01T08:00:00.000Z"
+}

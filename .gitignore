@@ -1,0 +1,4 @@
+node_modules/
+tests/out/
+server-php/config.php
+server-php/data/*.sqlite

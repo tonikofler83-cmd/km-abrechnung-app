@@ -1,0 +1,87 @@
+# Anleitung: KM-Abrechnung einrichten (Windows und Android)
+
+Dauer: ca. 20 Minuten. Benötigt: GitHub-Konto (`tonikofler83-cmd`), PC mit Edge oder Chrome, Android-Handy mit Chrome.
+
+---
+
+## 1. Repo für den App-Code anlegen (`km-abrechnung-app`, öffentlich)
+
+1. Am PC https://github.com/new öffnen.
+2. **Repository name:** `km-abrechnung-app`, **Public** wählen, Haken bei **Add a README file** setzen, **Create repository**.
+   Hinweis: GitHub Pages ist im kostenlosen Tarif nur für öffentliche Repos verfügbar ([GitHub Docs](https://docs.github.com/get-started/learning-about-github/githubs-products)). Das Code-Repo enthält keine Daten und keine Zugangsdaten.
+3. Im Repo **Add file > Upload files** klicken.
+4. Im Windows-Explorer den entpackten Ordner `km-abrechnung-app` öffnen, **alle Dateien und Ordner darin** markieren (Strg+A) und in das Browserfenster ziehen. Ordner `node_modules` und `tests/out` nicht mit hochladen, falls vorhanden.
+5. Unten **Commit changes** klicken. Warten, bis alle Dateien hochgeladen sind.
+
+## 2. GitHub Pages aktivieren
+
+1. Im Repo `km-abrechnung-app`: **Settings > Pages**.
+2. **Source:** „Deploy from a branch“, **Branch:** `main`, Ordner `/ (root)`, **Save**.
+3. Nach 1 bis 2 Minuten erscheint oben die Adresse:
+   **https://tonikofler83-cmd.github.io/km-abrechnung-app/**
+   ([GitHub Docs: Pages-Site erstellen](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site))
+
+## 3. Privates Daten-Repo anlegen (`km-abrechnung-data`)
+
+1. https://github.com/new öffnen.
+2. **Repository name:** `km-abrechnung-data`, **Private** wählen, Haken bei **Add a README file**, **Create repository**.
+3. **Add file > Upload files**, den Inhalt des Ordners `km-abrechnung-data` (README.md, settings.json, kunden.json, Ordner `fahrten`) hineinziehen, **Commit changes**.
+   (Optional. Die App legt fehlende Dateien beim ersten Speichern selbst an.)
+
+## 4. Fine-grained Token erstellen (Schlüssel nur für das Daten-Repo)
+
+1. GitHub > Profilbild oben rechts > **Settings > Developer settings > Personal access tokens > Fine-grained tokens > Generate new token**.
+2. **Token name:** `KM-App`, **Expiration:** z. B. 1 Jahr (Ablaufdatum im Kalender notieren).
+3. **Repository access:** „Only select repositories“ > `km-abrechnung-data`.
+4. **Permissions > Repository permissions > Contents:** „Read and write“. („Metadata: Read-only“ setzt GitHub automatisch.)
+5. **Generate token**, Token (`github_pat_…`) kopieren. Er wird nur einmal angezeigt.
+   ([GitHub Docs: Personal Access Tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens))
+
+Sicherheit: Der Token gehört in kein Repo, keine Mail und keinen Chat. Er wird pro Gerät einmal in der App eingegeben und bleibt nur dort gespeichert. Bei Verlust des Handys: Token auf GitHub unter „Fine-grained tokens“ löschen.
+
+## 5. App auf Android einrichten
+
+1. In **Chrome** die Adresse aus Schritt 2 öffnen.
+2. Unten **Mehr (⚙) > Speicherort und Synchronisation**:
+   - Speicher: „GitHub (privates Daten-Repo)“
+   - GitHub-Benutzer: `tonikofler83-cmd`, Daten-Repo: `km-abrechnung-data`, Branch: `main`
+   - Token einfügen > **Verbindung testen** (muss „Verbindung erfolgreich“ zeigen) > **Speichern und verbinden**.
+3. Oben **Stammdaten** ausfüllen: Betrieb, Verwalter, Fahrzeug, ACI-Satz mit Gültig-ab, Tagespauschale > **Stammdaten speichern**.
+4. Installieren: Chrome-Menü **⋮ > Zum Startbildschirm hinzufügen** (bzw. „App installieren“) > **Installieren**. Die App startet danach wie eine normale App vom Startbildschirm.
+
+## 6. App am Windows-PC nutzen
+
+1. Adresse aus Schritt 2 in **Edge** oder **Chrome** öffnen.
+2. Wie auf dem Handy unter **Mehr > Speicherort** Benutzer, Repo und Token eintragen (der Token muss pro Gerät einmal eingegeben werden).
+3. Installieren (optional):
+   - **Edge:** Menü **… > Apps > Diese Website als App installieren**.
+   - **Chrome:** Installieren-Symbol rechts in der Adressleiste bzw. Menü **⋮ > Streamen, speichern und teilen > Seite als App installieren**.
+4. Die Stammdaten und Kunden erscheinen automatisch, sobald synchronisiert ist (oben rechts „synchronisiert“).
+
+## 7. Tägliche Nutzung
+
+- **Fahrt erfassen (3 Klicks):** ＋ > Kunde antippen > Speichern. Datum ist heute, Motiv und km kommen vom Kunden und sind änderbar.
+- **Rundfahrt:** mehrere Kunden antippen, km werden addiert und können überschrieben werden.
+- **Bearbeiten, Duplizieren, Löschen:** Symbole ✎ ⧉ 🗑 neben jeder Fahrt.
+- **Offline:** alles wird lokal gespeichert und beim nächsten Online-Gehen hochgeladen. Status oben rechts: synchronisiert / ausstehend / offline / Fehler. Antippen = sofort synchronisieren.
+- **Konflikt** (gleiche Fahrt auf zwei Geräten unterschiedlich geändert): Die App zeigt beide Versionen, Sie wählen.
+
+## 8. Monatsende
+
+1. **Monat** öffnen, Belegspesen eintragen (optional), Außendiensttage prüfen (Feld leer = automatisch).
+2. **Excel exportieren** > Datei `KM-Abrechnung_<Verwalter>_<JJJJ-MM>.xlsx` landet unter Android in „Downloads“, unter Windows im Download-Ordner. Mit **Teilen …** direkt per Mail versenden (Android).
+3. **Monat abschließen** (Schreibschutz). Entsperren jederzeit mit demselben Button.
+4. Falls `.xls` benötigt wird: Datei in Excel öffnen > **Datei > Speichern unter > Excel 97-2003-Arbeitsmappe (*.xls)**.
+
+## 9. Datensicherung und Wiederherstellung
+
+- Jede Speicherung ist ein Commit im Daten-Repo. Alten Stand ansehen: Datei auf GitHub öffnen > **History**.
+- Zusätzlich: **Mehr > Datensicherung > JSON-Export** (Datei z. B. auf OneDrive ablegen). Import über **JSON-Import**.
+
+## 10. App aktualisieren
+
+Geänderte Dateien im Repo `km-abrechnung-app` hochladen und in `sw.js` die Zeile `VERSION` hochzählen (z. B. `km-app-v1.0.1`). Die Geräte laden die neue Version beim nächsten Start.
+
+## 11. Später: eigener Server (Stufe 2)
+
+Siehe [docs/API.md](docs/API.md). Kurz: Ordner `km-abrechnung-app` per FTP auf den Webspace (z. B. Aruba) kopieren, `server-php` als `/km-api/` ablegen und konfigurieren, Migrationsskript ausführen, in der App „Eigener Server“ wählen. Die Oberfläche bleibt unverändert.

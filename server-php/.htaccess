@@ -1,0 +1,8 @@
+# Authorization-Header an PHP weiterreichen (Apache/Aruba)
+RewriteEngine On
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+# Datenbank und Konfiguration nicht ausliefern
+<FilesMatch "\.(sqlite|sql)$|^config\.php$">
+  Require all denied
+</FilesMatch>
