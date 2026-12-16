@@ -80,7 +80,7 @@ Sicherheit: Der Token gehört in kein Repo, keine Mail und keinen Chat. Er wird 
 
 ## 10. App aktualisieren
 
-Geänderte Dateien im Repo `km-abrechnung-app` hochladen und in `sw.js` die Zeile `VERSION` hochzählen (z. B. `km-app-v1.0.1`). Die Geräte laden die neue Version beim nächsten Start.
+Geänderte Dateien im Repo `km-abrechnung-app` hochladen und in `sw.js` die Zeile `VERSION` hochzählen (z. B. `km-app-v1.2.2`). Die installierte App prüft beim Öffnen, beim Zurückkehren in die App und stündlich auf eine neue Version und lädt sich dann selbst neu (Meldung „App wurde aktualisiert“). Läuft gerade eine Eingabe, wird die neue Version erst beim nächsten Öffnen aktiv. Die aktuelle Version steht unten unter **Mehr**. Neu installieren ist nur nötig, wenn sich das App-Icon oder der Name ändern sollen und Android das nicht von selbst übernimmt.
 
 ## 11. Später: eigener Server (Stufe 2)
 

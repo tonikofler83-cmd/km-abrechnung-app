@@ -732,7 +732,8 @@ async function viewEinstellungen() {
       </div>
       <p class="muted">Der Import übernimmt die Dateien aus der Sicherung und synchronisiert sie anschließend.</p>
     </div>
-    <p class="muted">KM-Abrechnung · Speicher: ${esc(store.name)} · <a href="#/info">Info</a></p>`;
+    <p class="muted">KM-Abrechnung <span id="appver"></span> · Speicher: ${esc(store.name)} · <a href="#/info">Info</a></p>`;
+  appVersion().then((v) => { const el = $view.querySelector('#appver'); if (el && v) el.textContent = v.replace('km-app-', ''); });
 
   const $ = (q) => $view.querySelector(q);
   const readList = (prefix, field) => [...$view.querySelectorAll(`[data-${prefix}-ab]`)].map((inp, i) => ({
@@ -911,6 +912,39 @@ async function restartStorage() {
   });
 }
 
+// ---------------------------------------------------------------- Automatische Updates
+// Neue Version auf GitHub Pages: der Service Worker wird beim Start, beim Zurückkehren in die App
+// und stündlich geprüft. Ist eine neue Version aktiv, lädt die App sich einmal neu.
+function setupUpdates() {
+  if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
+  const hatteVersion = !!navigator.serviceWorker.controller;
+  let neuGeladen = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hatteVersion || neuGeladen) return;
+    neuGeladen = true;
+    const eingabe = ['erfassen', 'fahrt', 'kunde', 'einstellungen'].includes(parseHash().parts[0]);
+    if (eingabe) { toast('Neue App-Version geladen. Wird beim nächsten Öffnen aktiv.', 4000); return; }
+    sessionStorage.setItem('km-updated', '1');
+    location.reload();
+  });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+    const check = () => reg.update().catch(() => {});
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+    setInterval(check, 60 * 60 * 1000);
+  }).catch((e) => console.warn('Service Worker:', e));
+  if (sessionStorage.getItem('km-updated')) { sessionStorage.removeItem('km-updated'); setTimeout(() => toast('App wurde aktualisiert'), 500); }
+}
+
+async function appVersion() {
+  const sw = navigator.serviceWorker?.controller;
+  if (!sw) return '';
+  return new Promise((resolve) => {
+    const t = setTimeout(() => resolve(''), 1000);
+    navigator.serviceWorker.addEventListener('message', (e) => { clearTimeout(t); resolve(e.data?.version || ''); }, { once: true });
+    sw.postMessage('version');
+  });
+}
+
 // ---------------------------------------------------------------- Sperrbildschirm
 async function showLockScreen() {
   const cfg = await lock.getLockConfig();
@@ -971,9 +1005,7 @@ async function main() {
   window.addEventListener('hashchange', route);
   await route();
   store.sync();
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Service Worker:', e));
-  }
+  setupUpdates();
 }
 
 main();
