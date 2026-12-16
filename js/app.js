@@ -4,6 +4,7 @@
 import { createStorage, getDeviceConfig, saveDeviceConfig, removeTokens, testConnection } from './storage/index.js';
 import { berechneMonat, aktiveFahrten, aciFor, pauschaleFor, SPESEN_FELDER, emptySpesen } from './calc.js';
 import { buildWorkbook } from './export.js';
+import { feiertagName, istWochenende, istArbeitstag, tageImMonat, wocheVon, wochentag } from './holidays.js';
 import {
   euro, num, rate, parseNum, isoDate, currentYm, deDate, weekday, monthLabel, addMonths, addDays,
   uid, esc, ym as ymOf,
@@ -108,6 +109,34 @@ function bindTripActions(root, rerender) {
   });
 }
 
+// ---------------------------------------------------------------- Kalender
+/** Monatskalender. opts: { kalender, info(iso) -> kurzer Text, selected: Set, primary, attr, disabled(iso) } */
+function calendarHtml(ymStr, opts = {}) {
+  const tage = tageImMonat(ymStr);
+  const offset = (wochentag(tage[0]) + 6) % 7; // Montag zuerst
+  const heute = isoDate();
+  const kopf = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((t, i) => `<div class="wd ${i > 4 ? 'we' : ''}">${t}</div>`).join('');
+  const leer = Array.from({ length: offset }, () => '<span class="d leer"></span>').join('');
+  const zellen = tage.map((iso) => {
+    const fei = feiertagName(iso, opts.kalender);
+    const rot = fei || istWochenende(iso);
+    const sel = opts.selected?.has(iso) || opts.primary === iso;
+    const info = opts.info ? opts.info(iso) : '';
+    const cls = ['d', rot ? 'rot' : '', fei ? 'fei' : '', iso === heute ? 'heute' : '', info ? 'hat' : '', sel ? 'sel' : ''].join(' ');
+    const dis = opts.disabled?.(iso) ? 'disabled' : '';
+    return `<button type="button" class="${cls}" ${opts.attr || 'data-cal'}="${iso}" title="${esc(fei || '')}" ${dis}>
+      <span class="n">${Number(iso.slice(8))}</span>${info ? `<span class="k">${esc(info)}</span>` : ''}</button>`;
+  }).join('');
+  const feiListe = tage.filter((iso) => feiertagName(iso, opts.kalender))
+    .map((iso) => `${deDate(iso).slice(0, 6)} ${esc(feiertagName(iso, opts.kalender))}`).join(' · ');
+  return `<div class="cal">${kopf}${leer}${zellen}</div>${feiListe ? `<p class="feiliste">Feiertage: ${feiListe}</p>` : ''}`;
+}
+
+function dayHead(iso, kalender) {
+  const fei = feiertagName(iso, kalender);
+  return `<div class="daygroup ${fei || istWochenende(iso) ? 'rot' : ''}">${weekday(iso)} ${deDate(iso)}${fei ? ' · ' + esc(fei) : ''}</div>`;
+}
+
 // ---------------------------------------------------------------- Start
 async function viewStart() {
   const seq = routeSeq;
@@ -133,7 +162,7 @@ async function viewStart() {
     </div>
     <a class="btn primary big" href="#/erfassen">＋ Fahrt erfassen</a>
     <h2>Letzte Fahrten</h2>
-    <div class="card" id="recent">${fahrten.length ? fahrten.map((f) => `<div class="daygroup">${weekday(f.datum)} ${deDate(f.datum)}</div>${tripRow(f, ymStr, monat.abgeschlossen)}`).join('') : '<p class="muted">Noch keine Fahrten in diesem Monat.</p>'}</div>
+    <div class="card" id="recent">${fahrten.length ? fahrten.map((f) => `${dayHead(f.datum, settings.kalender)}${tripRow(f, ymStr, monat.abgeschlossen)}`).join('') : '<p class="muted">Noch keine Fahrten in diesem Monat.</p>'}</div>
     <a class="btn" href="#/monat/${ymStr}" style="width:100%">Monatsübersicht und Export</a>`;
   bindTripActions($view, viewStart);
 }
@@ -167,6 +196,9 @@ async function viewErfassen(params = {}) {
     notiz: fahrt?.notiz || '',
     kmManuell: !!fahrt, motivManuell: !!fahrt, ortManuell: !!fahrt, auslandManuell: !!fahrt,
     suche: '',
+    extra: new Set(),          // weitere Tage (Mehrfacherfassung)
+    calYm: null,
+    mehrfach: !!params.kopie,
   };
   const kById = (id) => alleKunden.find((k) => k.id === id);
 
@@ -181,6 +213,7 @@ async function viewErfassen(params = {}) {
   async function render() {
     const m = await store.getMonat(ymOf(st.datum));
     const locked = m.abgeschlossen;
+    const calYm = st.calYm || ymOf(st.datum);
     const sel = st.kundenIds.map(kById).filter(Boolean);
     const motive = [...new Set(sel.flatMap((k) => k.motive || []))];
     const q = st.suche.trim().toLowerCase();
@@ -231,8 +264,26 @@ async function viewErfassen(params = {}) {
         </details>
       </div>
 
+      <div class="card">
+        <details id="f-multi" ${st.mehrfach ? 'open' : ''}><summary>Für mehrere Tage erfassen ${st.extra.size ? `<span class="tag">+${st.extra.size} Tage</span>` : ''}</summary>
+          <div class="monthbar" style="margin:8px 0 0">
+            <button class="iconbtn" id="c-prev" aria-label="Vormonat">‹</button>
+            <h3 style="flex:1;text-align:center;margin:0">${monthLabel(calYm)}</h3>
+            <button class="iconbtn" id="c-next" aria-label="Folgemonat">›</button>
+          </div>
+          ${calendarHtml(calYm, { kalender: settings.kalender, selected: st.extra, primary: st.datum, attr: 'data-md' })}
+          <div class="chips">
+            <button class="chip" id="c-woche">Arbeitswoche</button>
+            <button class="chip" id="c-monat">Alle Arbeitstage im Monat</button>
+            <button class="chip" id="c-rest">Arbeitstage ab Datum bis Monatsende</button>
+            <button class="chip" id="c-leer">Auswahl leeren</button>
+          </div>
+          <p class="muted">Dunkel markiert = es wird je Tag eine eigene Fahrt angelegt. Wochenenden und Feiertage (rot) werden bei den Schnellauswahlen ausgelassen, lassen sich aber einzeln antippen.</p>
+        </details>
+      </div>
+
       <div class="sticky-save">
-        <button class="btn primary big" id="f-save" ${locked ? 'disabled' : ''}>Speichern</button>
+        <button class="btn primary big" id="f-save" ${locked ? 'disabled' : ''}>${st.extra.size ? `Speichern (${st.extra.size + 1} Fahrten)` : 'Speichern'}</button>
       </div>`;
 
     const $ = (s) => $view.querySelector(s);
@@ -262,6 +313,23 @@ async function viewErfassen(params = {}) {
     $('#f-ort').oninput = (e) => { st.ort = e.target.value; st.ortManuell = true; };
     $('#f-notiz').oninput = (e) => { st.notiz = e.target.value; };
     $('#f-save').onclick = save;
+    $('#f-multi').ontoggle = (e) => { st.mehrfach = e.target.open; };
+    const setCal = (ym) => { st.calYm = ym; render(); };
+    $('#c-prev').onclick = () => setCal(addMonths(calYm, -1));
+    $('#c-next').onclick = () => setCal(addMonths(calYm, 1));
+    $view.querySelectorAll('[data-md]').forEach((b) => {
+      b.onclick = () => {
+        const iso = b.dataset.md;
+        if (iso === st.datum) { toast('Das ist das Hauptdatum der Fahrt'); return; }
+        st.extra.has(iso) ? st.extra.delete(iso) : st.extra.add(iso);
+        render();
+      };
+    });
+    const addAll = (list) => { list.filter((iso) => iso !== st.datum && istArbeitstag(iso, settings.kalender)).forEach((iso) => st.extra.add(iso)); render(); };
+    $('#c-woche').onclick = () => addAll(wocheVon(calYm === ymOf(st.datum) ? st.datum : `${calYm}-01`));
+    $('#c-monat').onclick = () => addAll(tageImMonat(calYm));
+    $('#c-rest').onclick = () => addAll(tageImMonat(calYm).filter((iso) => iso > st.datum));
+    $('#c-leer').onclick = () => { st.extra.clear(); render(); };
   }
 
   async function save() {
@@ -272,8 +340,15 @@ async function viewErfassen(params = {}) {
     };
     try {
       await store.saveFahrt(f, altesYm);
+      let ok = 1; const gesperrt = [];
+      for (const iso of [...st.extra].filter((d) => d !== f.datum).sort()) {
+        try {
+          await store.saveFahrt({ ...f, id: uid(), createdAt: null, datum: iso });
+          ok++;
+        } catch { gesperrt.push(deDate(iso)); }
+      }
       if (st.kundenIds.length) await store.touchKunden(st.kundenIds);
-      toast(`Gespeichert: ${f.ort}, ${num(f.km)} km`);
+      toast(ok > 1 ? `${ok} Fahrten gespeichert${gesperrt.length ? `, ${gesperrt.length} übersprungen (Monat abgeschlossen)` : ''}` : `Gespeichert: ${f.ort}, ${num(f.km)} km`, 3500);
       location.hash = altesYm ? `#/monat/${ymOf(f.datum)}` : '#/';
     } catch (e) { toast(e.message, 4000); }
   }
@@ -317,6 +392,10 @@ async function viewMonat(ymStr = currentYm()) {
     </div>
     ${locked ? '<div class="card locked">Monat abgeschlossen (schreibgeschützt).</div>' : ''}
     <div class="card">
+      ${calendarHtml(ymStr, { kalender: settings.kalender, info: (iso) => { const k = fahrten.filter((f) => f.datum === iso).reduce((a, f) => a + (Number(f.km) || 0), 0); return k ? num(k) : ''; } })}
+      <p class="muted">Tag antippen: Fahrt für diesen Tag erfassen. Zahl = km des Tages.</p>
+    </div>
+    <div class="card">
       ${teilTabelle('inland', 'Inland')}
       ${hatAusland ? teilTabelle('ausland', 'Ausland') : ''}
       <table class="sum"><tr class="total"><td>Gesamtsumme</td><td>${euro(c.summe)}</td></tr></table>
@@ -337,7 +416,7 @@ async function viewMonat(ymStr = currentYm()) {
 
     <h2>Fahrten (${fahrten.length})</h2>
     <div class="card" id="mlist">${fahrten.length ? fahrten.map((f) => {
-      const head = f.datum !== lastDay ? `<div class="daygroup">${weekday(f.datum)} ${deDate(f.datum)}</div>` : '';
+      const head = f.datum !== lastDay ? dayHead(f.datum, settings.kalender) : '';
       lastDay = f.datum; return head + tripRow(f, ymStr, locked);
     }).join('') : '<p class="muted">Keine Fahrten in diesem Monat.</p>'}</div>
 
@@ -349,6 +428,12 @@ async function viewMonat(ymStr = currentYm()) {
 
   bindTripActions($view, () => viewMonat(ymStr));
   const $ = (s) => $view.querySelector(s);
+  $view.querySelectorAll('[data-cal]').forEach((b) => {
+    b.onclick = () => {
+      if (locked) { toast('Monat ist abgeschlossen'); return; }
+      location.hash = `#/erfassen?datum=${b.dataset.cal}`;
+    };
+  });
 
   $view.querySelectorAll('[data-tage]').forEach((inp) => {
     inp.onchange = async () => {
@@ -566,6 +651,18 @@ async function viewEinstellungen() {
       <label class="check"><input type="checkbox" id="s-ausleer" ${s.export.auslandLeerBehalten !== false ? 'checked' : ''}> Blatt „Ausland“ auch ohne Auslandsfahrten mitliefern</label>
       <p class="muted">Mehr als 12 Inlands- bzw. 18 Auslandsfahrten: zusätzliche Blätter „Inland (2)“ usw. im gleichen Layout.</p>
     </div>
+    <div class="card">
+      <h2 style="margin-top:0">Kalender und Feiertage</h2>
+      <label>Arbeitstage (für Schnellauswahl „Arbeitswoche“ und „Monat“)</label>
+      <div class="chips">${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((t, i) => { const wd = (i + 1) % 7; return `<label class="chip ${s.kalender.arbeitstage.includes(wd) ? 'on' : ''}"><input type="checkbox" data-wd="${wd}" ${s.kalender.arbeitstage.includes(wd) ? 'checked' : ''} hidden> ${t}</label>`; }).join('')}</div>
+      <label class="check"><input type="checkbox" id="s-pfingst" ${s.kalender.pfingstmontag !== false ? 'checked' : ''}> Pfingstmontag als Feiertag (Südtirol)</label>
+      <p class="muted">Italienische Feiertage sind hinterlegt (inkl. 4. Oktober ab 2026). Eigene Feiertage, z. B. Patronatsfest:</p>
+      <table class="grid"><tr><th>Datum</th><th>Bezeichnung</th><th>jährl.</th><th></th></tr>
+        ${s.kalender.eigene.map((e, i) => `<tr><td><input type="date" data-fe-d="${i}" value="${e.datum}"></td><td><input type="text" data-fe-n="${i}" value="${esc(e.name)}"></td>
+          <td><input type="checkbox" data-fe-j="${i}" ${e.jaehrlich ? 'checked' : ''} style="width:24px;height:24px"></td><td><button class="iconbtn" data-fe-rm="${i}" aria-label="Entfernen">✕</button></td></tr>`).join('')}
+      </table>
+      <button class="btn small" id="s-fe-add">＋ Eigener Feiertag</button>
+    </div>
     <div class="sticky-save"><button class="btn primary big" id="s-save">Stammdaten speichern</button></div>
 
     <div class="card" id="speicher">
@@ -623,6 +720,14 @@ async function viewEinstellungen() {
     fahrzeug: { eigentum: $view.querySelector('input[name=s-eig]:checked').value, modell: $('#s-mod').value.trim(), kennzeichen: $('#s-kz').value.trim().toUpperCase() },
     aciSaetze: readList('aci', 'satz'), pauschalen: readList('pau', 'betrag'),
     export: { zusammenfassen: $('#s-zus').checked, auslandLeerBehalten: $('#s-ausleer').checked },
+    kalender: {
+      arbeitstage: [...$view.querySelectorAll('[data-wd]')].filter((c) => c.checked).map((c) => Number(c.dataset.wd)),
+      pfingstmontag: $('#s-pfingst').checked,
+      eigene: [...$view.querySelectorAll('[data-fe-d]')].map((inp, i) => ({
+        id: s.kalender.eigene[i]?.id || uid(), datum: inp.value, name: $view.querySelector(`[data-fe-n="${i}"]`).value.trim(),
+        jaehrlich: $view.querySelector(`[data-fe-j="${i}"]`).checked,
+      })).filter((e) => e.datum),
+    },
   });
   const addRow = async (key, field) => {
     const cur = collect();
@@ -630,6 +735,15 @@ async function viewEinstellungen() {
     await store.saveSettings(cur); viewEinstellungen();
   };
   $('#s-aci-add').onclick = () => addRow('aciSaetze', 'satz');
+  $view.querySelectorAll('[data-wd]').forEach((c) => { c.onchange = () => c.parentElement.classList.toggle('on', c.checked); });
+  $('#s-fe-add').onclick = async () => {
+    const cur = collect();
+    cur.kalender.eigene.push({ id: uid(), datum: isoDate(), name: 'Patronatsfest', jaehrlich: true });
+    await store.saveSettings(cur); viewEinstellungen();
+  };
+  $view.querySelectorAll('[data-fe-rm]').forEach((b) => {
+    b.onclick = async () => { const cur = collect(); cur.kalender.eigene.splice(Number(b.dataset.feRm), 1); await store.saveSettings(cur); viewEinstellungen(); };
+  });
   $('#s-pau-add').onclick = () => addRow('pauschalen', 'betrag');
   $view.querySelectorAll('[data-aci-rm],[data-pau-rm]').forEach((b) => {
     b.onclick = async () => {

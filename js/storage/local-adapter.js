@@ -53,7 +53,8 @@ export class LocalAdapter {
   async getSettings() {
     const s = await this._read('settings.json', defaultSettings);
     return { ...defaultSettings(), ...s, fahrzeug: { ...defaultSettings().fahrzeug, ...(s.fahrzeug || {}) },
-      export: { ...defaultSettings().export, ...(s.export || {}) } };
+      export: { ...defaultSettings().export, ...(s.export || {}) },
+      kalender: { ...defaultSettings().kalender, ...(s.kalender || {}) } };
   }
   async saveSettings(settings) {
     return this._write('settings.json', { ...settings, updatedAt: now() });

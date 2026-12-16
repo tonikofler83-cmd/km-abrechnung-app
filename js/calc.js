@@ -1,5 +1,7 @@
 // Fachlogik: Standardwerte, Sätze nach Gültig-ab, Monatsberechnung
 
+import { defaultKalender } from './holidays.js';
+
 export const SPESEN_FELDER = [
   ['reise', 'Reisespesen'],
   ['essen', 'Essensspesen'],
@@ -17,6 +19,7 @@ export function defaultSettings() {
     aciSaetze: [{ id: 'aci-1', gueltigAb: '2020-01-01', satz: 0 }],
     pauschalen: [{ id: 'pau-1', gueltigAb: '2020-01-01', betrag: 15.49 }],
     export: { zusammenfassen: false, auslandLeerBehalten: true },
+    kalender: defaultKalender(),
     updatedAt: '1970-01-01T00:00:00.000Z',
   };
 }

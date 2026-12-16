@@ -6,7 +6,7 @@
   "description": "PWA für die monatliche Kilometerabrechnung (Außendienst Verwalter)",
   "scripts": {
     "start": "npx serve -l 8080 .",
-    "test": "node tests/export-test.js && node tests/merge-test.js",
+    "test": "node tests/export-test.js && node tests/merge-test.js && node tests/holidays-test.js",
     "migrate": "node tools/migrate-to-server.js"
   },
   "devDependencies": {

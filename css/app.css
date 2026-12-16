@@ -135,3 +135,22 @@ pre.diff { white-space: pre-wrap; font-size: .8rem; background: var(--c-bg); pad
   :root { font-size: 16px; }
   .stats { grid-template-columns: repeat(4, 1fr); }
 }
+
+/* Kalender */
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 8px 0; }
+.cal .wd { text-align: center; font-size: .75rem; color: var(--c-muted); font-weight: 600; padding: 2px 0; }
+.cal .wd.we { color: var(--c-err); }
+.cal .d { min-height: 52px; border: 1px solid var(--c-line); border-radius: 10px; background: var(--c-card); color: var(--c-text);
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 4px 2px; font: inherit; font-size: .95rem; cursor: pointer; }
+.cal .d .n { font-weight: 600; }
+.cal .d .k { font-size: .68rem; color: var(--c-primary); font-weight: 700; margin-top: 2px; }
+.cal .d.rot .n { color: var(--c-err); }
+.cal .d.fei { background: color-mix(in srgb, var(--c-err) 8%, var(--c-card)); }
+.cal .d.heute { outline: 2px solid var(--c-primary); }
+.cal .d.hat { border-color: var(--c-primary); }
+.cal .d.sel { background: var(--c-primary); border-color: var(--c-primary); }
+.cal .d.sel .n, .cal .d.sel .k { color: #fff; }
+.cal .d.leer { visibility: hidden; }
+.cal .d:disabled { opacity: .35; cursor: not-allowed; }
+.feiliste { font-size: .82rem; color: var(--c-err); margin: 4px 0 0; }
+.daygroup.rot { color: var(--c-err); }
